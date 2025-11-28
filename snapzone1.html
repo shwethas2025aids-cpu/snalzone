@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SnapZone – Photo Upload & Preview Gallery</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .upload-panel {
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      padding: 1rem 1.25rem;
+      background: #020617;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .upload-panel label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    #imageInput {
+      width: 100%;
+      padding: 0.4rem;
+      border-radius: 0.5rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .error {
+      margin-top: 0.5rem;
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
+    /* Gallery grid */
+    .gallery {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>SnapZone – Photo Upload & Preview Gallery</h1>
+
+  <div class="upload-panel">
+    <label for="imageInput">Upload images</label>
+    <input
+      type="file"
+      id="imageInput"
+      accept="image/png, image/jpeg, image/gif"
+      multiple
+    />
+    <small class="hint">
+      Allowed: JPG, PNG, GIF. Max size: 2 MB per image.
+    </small>
+    <div id="errorMessage" class="error"></div>
+  </div>
+
+  <section class="gallery" id="gallery"></section>
+
+  <script>
+    const input = document.getElementById("imageInput");
+    const errorMessage = document.getElementById("errorMessage");
+    const gallery = document.getElementById("gallery");
+
+    // config
+    const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif"];
+
+    input.addEventListener("change", handleFiles);
+
+    function handleFiles(e) {
+      const files = Array.from(e.target.files);
+      errorMessage.textContent = "";
+
+      files.forEach((file) => {
+        // validate type
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          errorMessage.textContent = "Only JPG, PNG, and GIF images are allowed.";
+          return;
+        }
+
+        // validate size
+        if (file.size > MAX_SIZE_BYTES) {
+          errorMessage.textContent =
+            "One or more files exceed the 2 MB size limit.";
+          return;
+        }
+
+        // preview with FileReader
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = document.createElement("img");
+          img.src = event.target.result;
+
+          const wrapper = document.createElement("div");
+          wrapper.classList.add("gallery-item");
+          wrapper.appendChild(img);
+          gallery.appendChild(wrapper);
+        };
+
+        reader.readAsDataURL(file);
+      });
+
+      // clear input so the same file can be re-selected if needed
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
